@@ -23,6 +23,7 @@ local formatters_by_ft = {
 	c = { "clang-format" },
 	cpp = { "clang-format" },
 	go = { "gofmt" },
+	python = { "ruff_organize_imports", "ruff_format" },
 	lua = { "stylua" },
 	sh = { "shfmt" },
 	bash = { "shfmt" },
@@ -42,8 +43,7 @@ return {
 		event = "BufWritePre",
 		cmd = "ConformInfo",
 		keys = {
-			{ "<leader>f", format, mode = { "n", "v" }, desc = "Format buffer/selection" },
-			{ "<leader>=", format, mode = { "n", "v" }, desc = "Format buffer/selection" },
+			{ "<leader>cf", format, mode = { "n", "x" }, desc = "Format" },
 		},
 		opts = {
 			formatters_by_ft = formatters_by_ft,

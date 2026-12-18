@@ -89,7 +89,7 @@ return {
 		event = { "BufReadPost", "BufNewFile" },
 		opts = { mode = "cursor", max_lines = 3 },
 		keys = {
-			{ "<leader>tt", "<cmd>TSContext toggle<cr>", desc = "Toggle Treesitter Context" },
+			{ "<leader>tc", "<cmd>TSContext toggle<cr>", desc = "Treesitter context" },
 		},
 	},
 }

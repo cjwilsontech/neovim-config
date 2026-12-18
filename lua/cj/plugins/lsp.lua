@@ -67,7 +67,8 @@ return {
 					"html",
 					"lua_ls",
 					"markdown_oxide",
-					"pylsp",
+					"basedpyright",
+					"ruff",
 					"rust_analyzer",
 					"tailwindcss",
 					"vtsls",
@@ -77,25 +78,26 @@ return {
 			vim.api.nvim_create_autocmd("LspAttach", {
 				group = vim.api.nvim_create_augroup("cj-lsp-attach", { clear = true }),
 				callback = function(args)
-					local map = function(lhs, rhs, desc)
-						vim.keymap.set("n", lhs, rhs, { buffer = args.buf, desc = "LSP: " .. desc })
+					local client = vim.lsp.get_client_by_id(args.data.client_id)
+					if client and client.name == "ruff" then
+						client.server_capabilities.hoverProvider = false
 					end
 
-					map("gD", vim.lsp.buf.declaration, "declaration")
-					map("gd", vim.lsp.buf.definition, "definition")
-					map("K", vim.lsp.buf.hover, "hover")
-					map("gr", vim.lsp.buf.references, "references")
-					map("gs", vim.lsp.buf.signature_help, "signature help")
-					map("gi", vim.lsp.buf.implementation, "implementation")
-					map("gt", vim.lsp.buf.type_definition, "type definition")
-					map("<leader>gw", vim.lsp.buf.document_symbol, "document symbols")
-					map("<leader>gW", vim.lsp.buf.workspace_symbol, "workspace symbols")
-					map("<leader>ah", vim.lsp.buf.hover, "hover")
-					map("<leader>af", vim.lsp.buf.code_action, "code action")
-					map("<leader>ar", vim.lsp.buf.rename, "rename")
-					map("<leader>ai", vim.lsp.buf.incoming_calls, "incoming calls")
-					map("<leader>ao", vim.lsp.buf.outgoing_calls, "outgoing calls")
-					map("<leader>ee", vim.diagnostic.open_float, "line diagnostics")
+					-- Defaults already provide K, gra, gri, grn, grr, grt, gO, <C-s>, [d, ]d, <C-w>d.
+					local map = function(lhs, rhs, desc)
+						vim.keymap.set("n", lhs, rhs, { buffer = args.buf, desc = desc })
+					end
+					map("gd", function()
+						Snacks.picker.lsp_definitions()
+					end, "Goto definition")
+					map("gD", vim.lsp.buf.declaration, "Goto declaration")
+					map("<leader>cd", vim.diagnostic.open_float, "Line diagnostics")
+					map("<leader>ci", function()
+						Snacks.picker.lsp_incoming_calls()
+					end, "Incoming calls")
+					map("<leader>co", function()
+						Snacks.picker.lsp_outgoing_calls()
+					end, "Outgoing calls")
 				end,
 			})
 

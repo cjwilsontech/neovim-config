@@ -3,7 +3,7 @@ return {
 	cmd = "Leet",
 	build = ":TSUpdate html",
 	dependencies = {
-		"nvim-telescope/telescope.nvim",
+		"folke/snacks.nvim",
 		"nvim-lua/plenary.nvim",
 		"MunifTanjim/nui.nvim",
 		"nvim-treesitter/nvim-treesitter",
@@ -12,5 +12,6 @@ return {
 	},
 	opts = {
 		lang = "python3",
+		picker = { provider = "snacks-picker" },
 	},
 }

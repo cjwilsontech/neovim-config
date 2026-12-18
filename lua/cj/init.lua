@@ -1,3 +1,4 @@
-require("cj.set")
-require("cj.remap")
+require("cj.options")
+require("cj.keymaps")
+require("cj.autocmds")
 require("cj.lazy")

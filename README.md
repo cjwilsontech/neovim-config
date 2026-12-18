@@ -1,87 +1,88 @@
 # neovim-config
 
-My personal neovim configuration, loosely based off of [ThePrimeagen's configuration](https://github.com/ThePrimeagen/init.lua).
+Personal Neovim config. Requires Neovim 0.12+.
 
 ## Installation
 
-1. Clone this repo to the appropriate location for the platform:
+1. Clone to `~/.config/nvim`.
+1. Install system dependencies: `./install-osx.sh` or `./install-arch.sh`.
+1. Launch `nvim`. lazy.nvim installs plugins, Mason installs LSP servers and formatters, and nvim-treesitter compiles parsers.
 
-- Linux: `~/.config/nvim`
-- Mac: `~/.config/nvim`
-- Windows: `~/AppData/Local/nvim/`
+New to Vim, or rusty? Run `:Tutor`.
 
-1. Install the necessary dependencies. Scripts that include the necessary dependencies are provided for the following platforms:
+## Finding keymaps
 
-- macOS: `./install-osx.sh`
-- Arch Linux: `./install-arch.sh`
+You don't need to memorize this file:
 
-1. Launch `nvim`. lazy.nvim installs plugins, Mason installs LSP servers and formatters, and nvim-treesitter compiles parsers (requires `tree-sitter-cli`).
+- Press `<Space>` and wait: which-key shows every leader key, grouped.
+- `<leader>?` shows keymaps for the current buffer.
+- `<leader>fk` fuzzy-searches every keymap by description.
 
-## Keymaps
+## Layout
 
-[VIM Cheat Sheet](https://vim.rtorr.com/)
+```
+lua/cj/
+  options.lua    editor settings and <leader>
+  keymaps.lua    general keymaps
+  autocmds.lua   autocommands
+  lazy.lua       plugin manager bootstrap
+  plugins/       one file per concern; each returns lazy.nvim specs
+```
 
-### General
+## Keymap paradigm
 
-- `<leader>pv` - Open file explorer view
-- `<leader>f` - Format file/selection (conform.nvim; also runs on save)
-- `<C-o>` - Jump back
-- `<C-i>` - Jump forward
+`<leader>` is `<Space>`. Custom keys live in mnemonic groups; Neovim's built-in defaults are kept, so upstream docs apply directly.
 
-### Telescope
+| Prefix | Group | Examples |
+|---|---|---|
+| `<leader>f` | **find** | `ff` files, `fg` grep, `fw` word, `fb` buffers, `fr` recent, `fs` symbols, `fd` diagnostics, `fh` help, `fc` config, `fR` resume |
+| `<leader>c` | **code** | `cf` format, `cd` line diagnostics, `ci`/`co` incoming/outgoing calls |
+| `<leader>g` | **git** | `gs` status, `ga` stage hunk, `gr` reset hunk, `gp` preview hunk, `gb` blame line, `gB` blame file, `gd` diff, `gl` log |
+| `<leader>t` | **toggle** | `tw` wrap, `ts` spelling, `td` diagnostics, `th` inlay hints, `tc` treesitter context |
+| `<leader>m` | **mark** | `m` mark file, `M` marked files menu, `1`–`5` jump to marked file |
+| `<leader>e` | explorer | File tree. `nvim .` opens it too. |
+| `<leader>u` | undo tree | |
+| `<leader>y` | yank to clipboard | `<leader>Y` line; `<leader>p` in visual pastes without losing the register |
 
-- `<leader>ff` - Fuzzy find files
-- `<leader>fg` - Fuzzy find text
-- `<leader>fb` - Fuzzy find buffers
-- `<leader>fh` - Fuzzy find help tags
-- `<leader>fws` - Fuzzy find word
-- `<C-p>` - Fuzzy find Git files
+`<C-p>` finds git files.
 
-### Harpoon
+### LSP (Neovim defaults + `gd`/`gD`)
 
-- `<leader>a` - Add file to Harpoon
-- `<C-e>` - Toggle Harpoon window
-- `<leader>1` - Open Harpoon window 1
-- `<leader>2` - Open Harpoon window 2
-- `<leader>3` - Open Harpoon window 3
-- `<leader>4` - Open Harpoon window 4
-- `<leader>5` - Open Harpoon window 5
+| Key | Action |
+|---|---|
+| `gd` / `gD` | Definition / declaration |
+| `K` | Hover docs |
+| `grr` | References |
+| `gri` | Implementation |
+| `grt` | Type definition |
+| `grn` | Rename |
+| `gra` | Code action |
+| `gO` | Document symbols |
+| `<C-s>` (insert) | Signature help |
 
-### LSP
+### Navigation pairs
 
-- `<gD>` - Go to declaration
-- `<gd>` - Go to definition
-- `<K>` - Hover
-- `<gr>` - Go to references
-- `<gs>` - Signature help
-- `<gi>` - Implementation
-- `<gt>` - Type definition
-- `<leader>gw` - Document symbol
-- `<leader>gW` - Workspace symbol
-- `<leader>af` - Code action
-- `<leader>ah` - Hover
-- `<leader>ar` - Rename
-- `<leader>ai` - Incoming calls
-- `<leader>ao` - Outgoing calls
-- `<leader>ee` - Show diagnostics
-- `<leader>=` - Format file/selection
+`[` / `]` jump backward / forward: `d` diagnostic, `h` git hunk, `q` quickfix, `b` buffer.
 
-### Fugitive
+### Completion
 
-- `<leader>gs` - Git status
+`<C-n>` / `<C-p>` select, `<C-y>` accept, `<C-Space>` open, `<C-e>` close.
 
-### Treesitter
+### Editing essentials
 
-- `<leader>tt` - Toggle Treesitter context
+| Key | Action |
+|---|---|
+| `gcc` / `gc{motion}` | Toggle comment |
+| `J` / `K` (visual) | Move selection down / up |
+| `ih` | "Inside hunk" text object, e.g. `vih` |
+| `zc` / `zo` / `za` | Close / open / toggle fold |
+| `<C-o>` / `<C-i>` | Jump back / forward |
+| `<C-w>d` | Diagnostic under cursor |
 
-### Neotree
+## Formatting
 
-- `<leader>n` - Toggle neotree
+Files format on save via conform.nvim, falling back to the LSP formatter. `:ConformInfo` shows what applies to the current buffer.
 
-### Undotree
+## Leetcode
 
-- `<leader>u` - Toggle undotree
-
-### Leetcode
-
-- `:Leet` - Open Leetcode plugin
+`:Leet` opens leetcode.nvim.
