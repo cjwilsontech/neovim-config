@@ -1,14 +1,4 @@
 return {
-	{
-		"folke/lazydev.nvim",
-		ft = "lua",
-		opts = {
-			library = {
-				{ path = "${3rd}/luv/library", words = { "vim%.uv" } },
-			},
-		},
-	},
-
 	-- Non-lazy so Mason's bin dir is on PATH before formatters/servers are resolved.
 	{
 		"mason-org/mason.nvim",
@@ -33,6 +23,16 @@ return {
 			vim.lsp.config("lua_ls", {
 				settings = {
 					Lua = {
+						runtime = { version = "LuaJIT" },
+						workspace = {
+							checkThirdParty = false,
+							-- Nvim runtime + luv types; lazy.nvim for plugin spec annotations.
+							library = {
+								vim.env.VIMRUNTIME,
+								"${3rd}/luv/library",
+								vim.fn.stdpath("data") .. "/lazy/lazy.nvim",
+							},
+						},
 						diagnostics = {
 							globals = { "it", "describe", "before_each", "after_each" },
 						},
@@ -70,6 +70,7 @@ return {
 					"pylsp",
 					"rust_analyzer",
 					"tailwindcss",
+					"vtsls",
 				},
 			})
 
