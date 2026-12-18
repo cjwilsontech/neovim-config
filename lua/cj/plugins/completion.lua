@@ -1,6 +1,7 @@
 return {
 	"saghen/blink.cmp",
 	version = "1.*",
+	event = { "InsertEnter", "CmdlineEnter" },
 	opts = {
 		-- "default" preset: <C-y> accept, <C-n>/<C-p> select, <C-space> open.
 		keymap = { preset = "default" },

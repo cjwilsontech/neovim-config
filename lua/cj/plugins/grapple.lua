@@ -9,7 +9,7 @@ end
 return {
 	"cbochs/grapple.nvim",
 	cmd = "Grapple",
-	dependencies = { "nvim-tree/nvim-web-devicons" },
+	dependencies = { "nvim-mini/mini.icons" },
 	keys = keys,
 	opts = {},
 }

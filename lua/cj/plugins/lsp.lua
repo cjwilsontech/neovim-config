@@ -1,9 +1,32 @@
+-- lspconfig names; mason-tool-installer maps them to Mason packages.
+local servers = {
+	"astro",
+	"basedpyright",
+	"bashls",
+	"clangd",
+	"cmake",
+	"cssls",
+	"dockerls",
+	"eslint",
+	"gopls",
+	"html",
+	"jsonls",
+	"lua_ls",
+	"markdown_oxide",
+	"ruff",
+	"tailwindcss",
+	"taplo",
+	"vtsls",
+	"yamlls",
+}
+
 return {
-	-- Non-lazy so Mason's bin dir is on PATH before formatters/servers are resolved.
 	{
-		"mason-org/mason.nvim",
-		lazy = false,
-		opts = {},
+		"WhoIsSethDaniel/mason-tool-installer.nvim",
+		opts_extend = { "ensure_installed" },
+		opts = {
+			ensure_installed = vim.list_extend({ "shellcheck" }, servers), -- shellcheck: bashls diagnostics
+		},
 	},
 
 	{
@@ -13,6 +36,7 @@ return {
 			"mason-org/mason.nvim",
 			"mason-org/mason-lspconfig.nvim",
 			"saghen/blink.cmp",
+			"b0o/SchemaStore.nvim",
 			{ "j-hui/fidget.nvim", opts = {} },
 		},
 		config = function()
@@ -50,29 +74,34 @@ return {
 					},
 				},
 			})
+			vim.lsp.config("jsonls", {
+				settings = {
+					json = {
+						schemas = require("schemastore").json.schemas(),
+						validate = { enable = true },
+					},
+				},
+			})
+
+			vim.lsp.config("yamlls", {
+				settings = {
+					yaml = {
+						-- Disable the built-in store so SchemaStore.nvim is the single source.
+						schemaStore = { enable = false, url = "" },
+						schemas = require("schemastore").yaml.schemas(),
+					},
+				},
+			})
+
 			vim.g.zig_fmt_parse_errors = 0
 			vim.g.zig_fmt_autosave = 0
 
+			-- Servers are installed via mason-tool-installer (see `servers` above);
 			-- automatic_enable calls vim.lsp.enable() for every Mason-installed server.
 			-- stylua ships an LSP mode, but conform already runs it as a formatter.
+			-- rust_analyzer is managed by rustaceanvim using the rustup toolchain's binary.
 			require("mason-lspconfig").setup({
-				automatic_enable = { exclude = { "stylua" } },
-				ensure_installed = {
-					"astro",
-					"clangd",
-					"cmake",
-					"cssls",
-					"eslint",
-					"gopls",
-					"html",
-					"lua_ls",
-					"markdown_oxide",
-					"basedpyright",
-					"ruff",
-					"rust_analyzer",
-					"tailwindcss",
-					"vtsls",
-				},
+				automatic_enable = { exclude = { "stylua", "rust_analyzer" } },
 			})
 
 			vim.api.nvim_create_autocmd("LspAttach", {

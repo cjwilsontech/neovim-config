@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
+cd "$(dirname "$0")"
 
-# LSP servers and formatters are installed by Mason on first launch.
-brew install neovim ripgrep fd tree-sitter-cli
+brew install neovim make ripgrep fd tree-sitter-cli lazygit
 
-pip3 install --user --upgrade pynvim
-npm install -g neovim
+./scripts/check-toolchains.sh
+make bootstrap

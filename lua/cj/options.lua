@@ -2,15 +2,20 @@
 vim.g.mapleader = " "
 vim.g.maplocalleader = "\\"
 
+-- No remote plugins are used; disabling providers skips their startup probes.
+for _, provider in ipairs({ "node", "perl", "python3", "ruby" }) do
+	vim.g["loaded_" .. provider .. "_provider"] = 0
+end
+
 local opt = vim.opt
 
-opt.guicursor = ""
 opt.number = true
 opt.relativenumber = true
 opt.signcolumn = "yes"
 opt.scrolloff = 8
 opt.wrap = false
 opt.termguicolors = true
+opt.showmode = false -- mode is shown in the statusline
 
 opt.tabstop = 3
 opt.softtabstop = 3

@@ -22,7 +22,7 @@ local prettier_filetypes = {
 local formatters_by_ft = {
 	c = { "clang-format" },
 	cpp = { "clang-format" },
-	go = { "gofmt" },
+	go = { "goimports" }, -- gofmt + adds/removes imports
 	python = { "ruff_organize_imports", "ruff_format" },
 	lua = { "stylua" },
 	sh = { "shfmt" },
@@ -53,10 +53,9 @@ return {
 
 	{
 		"WhoIsSethDaniel/mason-tool-installer.nvim",
-		dependencies = { "mason-org/mason.nvim" },
-		event = "VeryLazy",
+		opts_extend = { "ensure_installed" },
 		opts = {
-			ensure_installed = { "prettierd", "clang-format", "shfmt", "stylua" },
+			ensure_installed = { "prettierd", "clang-format", "goimports", "shfmt", "stylua" },
 		},
 	},
 }

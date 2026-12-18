@@ -8,12 +8,18 @@ return {
 	"folke/snacks.nvim",
 	priority = 1000,
 	lazy = false,
-	dependencies = { "nvim-tree/nvim-web-devicons" },
+	dependencies = { "nvim-mini/mini.icons" },
 	---@type snacks.Config
 	opts = {
-		picker = { enabled = true },
+		bigfile = { enabled = true },
 		-- Explorer renames notify LSP servers so imports are updated.
 		explorer = { enabled = true, replace_netrw = true },
+		input = { enabled = true },
+		lazygit = { enabled = true },
+		notifier = { enabled = true },
+		picker = { enabled = true },
+		terminal = { enabled = true },
+		words = { enabled = true },
 	},
 	keys = {
 		{
@@ -39,6 +45,61 @@ return {
 		{ "<leader>fR", pick("resume"), desc = "Resume last picker" },
 
 		{ "<leader>gl", pick("git_log"), desc = "Git log" },
+		{
+			"<leader>gg",
+			function()
+				Snacks.lazygit()
+			end,
+			desc = "Lazygit",
+		},
+		{
+			"<leader>gf",
+			function()
+				Snacks.lazygit.log_file()
+			end,
+			desc = "Lazygit file history",
+		},
+
+		{
+			"<C-/>",
+			function()
+				Snacks.terminal()
+			end,
+			mode = { "n", "t" },
+			desc = "Toggle terminal",
+		},
+		{
+			"<C-_>",
+			function()
+				Snacks.terminal()
+			end,
+			mode = { "n", "t" },
+			desc = "which_key_ignore",
+		},
+
+		{
+			"]]",
+			function()
+				Snacks.words.jump(vim.v.count1)
+			end,
+			mode = { "n", "t" },
+			desc = "Next reference",
+		},
+		{
+			"[[",
+			function()
+				Snacks.words.jump(-vim.v.count1)
+			end,
+			mode = { "n", "t" },
+			desc = "Prev reference",
+		},
+		{
+			"<leader>fn",
+			function()
+				Snacks.notifier.show_history()
+			end,
+			desc = "Notification history",
+		},
 	},
 	init = function()
 		vim.api.nvim_create_autocmd("User", {

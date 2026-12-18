@@ -1,14 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
+cd "$(dirname "$0")"
 
-# LSP servers and formatters are installed by Mason on first launch.
-sudo pacman -S --needed neovim clang make ripgrep fd tree-sitter-cli python python-pip python-pynvim wl-clipboard nvm
+sudo pacman -S --needed neovim git make gcc unzip curl ripgrep fd tree-sitter-cli lazygit wl-clipboard
 
-echo 'export NVM_DIR=~/.nvm' >>~/.zshrc
-echo '[ -s "$NVM_DIR/nvm.sh" ] && . "$NVM_DIR/nvm.sh"' >>~/.zshrc
-export NVM_DIR=~/.nvm
-# shellcheck disable=SC1091
-. /usr/share/nvm/init-nvm.sh
-nvm install stable
-
-npm install -g neovim
+./scripts/check-toolchains.sh
+make bootstrap
