@@ -1,6 +1,7 @@
 return {
 	"tpope/vim-fugitive",
-	config = function()
-		vim.keymap.set("n", "<leader>gs", vim.cmd.Git)
-	end
+	cmd = { "Git", "G" },
+	keys = {
+		{ "<leader>gs", "<cmd>Git<cr>", desc = "Git status" },
+	},
 }

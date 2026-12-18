@@ -10,11 +10,12 @@ My personal neovim configuration, loosely based off of [ThePrimeagen's configura
 - Mac: `~/.config/nvim`
 - Windows: `~/AppData/Local/nvim/`
 
-1. From neovim run `:Copilot setup` to set up GitHub Copilot.
-
 1. Install the necessary dependencies. Scripts that include the necessary dependencies are provided for the following platforms:
 
+- macOS: `./install-osx.sh`
 - Arch Linux: `./install-arch.sh`
+
+1. Launch `nvim`. lazy.nvim installs plugins, Mason installs LSP servers and formatters, and nvim-treesitter compiles parsers (requires `tree-sitter-cli`).
 
 ## Keymaps
 
@@ -23,7 +24,7 @@ My personal neovim configuration, loosely based off of [ThePrimeagen's configura
 ### General
 
 - `<leader>pv` - Open file explorer view
-- `<leader>f` - Format file
+- `<leader>f` - Format file/selection (conform.nvim; also runs on save)
 - `<C-o>` - Jump back
 - `<C-i>` - Jump forward
 
@@ -63,11 +64,15 @@ My personal neovim configuration, loosely based off of [ThePrimeagen's configura
 - `<leader>ai` - Incoming calls
 - `<leader>ao` - Outgoing calls
 - `<leader>ee` - Show diagnostics
-- `<leader>=` - Format lines
+- `<leader>=` - Format file/selection
 
 ### Fugitive
 
 - `<leader>gs` - Git status
+
+### Treesitter
+
+- `<leader>tt` - Toggle Treesitter context
 
 ### Neotree
 
@@ -77,11 +82,6 @@ My personal neovim configuration, loosely based off of [ThePrimeagen's configura
 
 - `<leader>u` - Toggle undotree
 
-### Copilot Chat
-
-- `:CopilotChat <input>` - Send a message to Copilot
-- `:Copilot disable` - Disable Copilot
-
 ### Leetcode
 
-- `nvim leetcode.nvim` - Open Leetcode plugin
+- `:Leet` - Open Leetcode plugin

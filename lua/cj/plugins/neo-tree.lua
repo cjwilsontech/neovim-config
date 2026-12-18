@@ -3,17 +3,14 @@ return {
 	branch = "v3.x",
 	dependencies = {
 		"nvim-lua/plenary.nvim",
-		"nvim-tree/nvim-web-devicons", -- not strictly required, but recommended
+		"nvim-tree/nvim-web-devicons",
 		"MunifTanjim/nui.nvim",
-		-- {"3rd/image.nvim", opts = {}}, -- Optional image support in preview window: See `# Preview Mode` for more information
 	},
-	lazy = false, -- neo-tree will lazily load itself
+	lazy = false, -- neo-tree lazy-loads itself; needed for netrw hijacking
+	keys = {
+		{ "<leader>n", "<cmd>Neotree toggle<cr>", desc = "Toggle Neo-tree" },
+	},
 	---@module "neo-tree"
 	---@type neotree.Config?
-	opts = {
-		-- fill any relevant options here
-	},
-	config = function()
-		vim.keymap.set("n", "<leader>n", ":Neotree<CR>")
-	end,
+	opts = {},
 }

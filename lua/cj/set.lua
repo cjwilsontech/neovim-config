@@ -1,3 +1,7 @@
+-- Must be set before lazy.nvim loads so plugin keymaps resolve <leader> correctly.
+vim.g.mapleader = " "
+vim.g.maplocalleader = "\\"
+
 vim.opt.guicursor = ""
 
 vim.opt.nu = true
@@ -27,4 +31,3 @@ vim.opt.signcolumn = "yes"
 vim.opt.isfname:append("@-@")
 
 vim.opt.updatetime = 50
-

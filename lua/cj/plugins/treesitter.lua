@@ -1,95 +1,95 @@
+local parsers = {
+	"astro",
+	"bash",
+	"c",
+	"cpp",
+	"css",
+	"diff",
+	"git_config",
+	"git_rebase",
+	"gitattributes",
+	"gitcommit",
+	"gitignore",
+	"go",
+	"graphql",
+	"html",
+	"java",
+	"javascript",
+	"json",
+	"lua",
+	"markdown",
+	"markdown_inline",
+	"python",
+	"query",
+	"regex",
+	"rust",
+	"scss",
+	"tsx",
+	"typescript",
+	"vim",
+	"vimdoc",
+	"yaml",
+}
+
+local no_indent = { yaml = true, python = true, html = true }
+
+local function attach(buf, lang)
+	if not pcall(vim.treesitter.start, buf, lang) then
+		return
+	end
+	if not no_indent[lang] then
+		vim.bo[buf].indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
+	end
+end
+
 return {
 	{
 		"nvim-treesitter/nvim-treesitter",
+		branch = "main",
+		lazy = false, -- main branch does not support lazy-loading
 		build = ":TSUpdate",
-		event = { "BufReadPost", "BufNewFile", "BufWritePre", "VeryLazy" },
-		init = function(plugin)
-			--- Reference: https://github.com/LazyVim/LazyVim/blob/main/lua/lazyvim/plugins/treesitter.lua#L10
-			-- PERF: add nvim-treesitter queries to the rtp and it's custom query predicates early
-			-- This is needed because a bunch of plugins no longer `require("nvim-treesitter")`, which
-			-- no longer trigger the **nvim-treeitter** module to be loaded in time.
-			-- Luckily, the only thins that those plugins need are the custom queries, which we make available
-			-- during startup.
-			require("lazy.core.loader").add_to_rtp(plugin)
-			require("nvim-treesitter.query_predicates")
-		end,
-		cmd = { "TSUpdateSync", "TSUpdate", "TSInstall" },
-		opts = function()
-			return {
+		config = function()
+			local ts = require("nvim-treesitter")
+			ts.install(parsers)
 
-				-- A list of parser names, or "all" (the listed parsers MUST always be installed)
-				ensure_installed = {
-					"astro",
-					"bash",
-					"c",
-					"cpp",
-					"css",
-					"git_config",
-					"git_rebase",
-					"gitattributes",
-					"gitcommit",
-					"gitignore",
-					"go",
-					"graphql",
-					"html",
-					"java",
-					"javascript",
-					"json",
-					"lua",
-					"markdown",
-					"markdown_inline",
-					"python",
-					"query",
-					"regex",
-					"rust",
-					"scss",
-					"tsx",
-					"typescript",
-					"vim",
-					"vimdoc",
-					"yaml",
-				},
+			local available = {}
+			for _, lang in ipairs(ts.get_available()) do
+				available[lang] = true
+			end
 
-				-- Install parsers synchronously (only applied to `ensure_installed`)
-				sync_install = false,
-
-				-- Automatically install missing parsers when entering buffer
-				-- Recommendation: set to false if you don't have `tree-sitter` CLI installed locally
-				auto_install = true,
-
-				---- If you need to change the installation directory of the parsers (see -> Advanced Setup)
-				-- parser_install_dir = "/some/path/to/store/parsers", -- Remember to run vim.opt.runtimepath:append("/some/path/to/store/parsers")!
-
-				highlight = {
-					enable = true,
-
-					-- Setting this to true will run `:h syntax` and tree-sitter at the same time.
-					-- Set this to `true` if you depend on 'syntax' being enabled (like for indentation).
-					-- Using this option may slow down your editor, and you may see some duplicate highlights.
-					-- Instead of true it can also be a list of languages
-					additional_vim_regex_highlighting = false,
-				},
-				indent = { enable = true, disable = { "yaml", "python", "html" } },
-				rainbow = {
-					enable = true,
-					query = "rainbow-parens",
-					disable = { "jsx", "html" },
-				},
-			}
-		end,
-		config = function(_, opts)
-			require("nvim-treesitter.configs").setup(opts)
+			vim.api.nvim_create_autocmd("FileType", {
+				group = vim.api.nvim_create_augroup("cj-treesitter", { clear = true }),
+				callback = function(args)
+					local lang = vim.treesitter.language.get_lang(args.match)
+					if not lang then
+						return
+					end
+					if vim.treesitter.language.add(lang) then
+						attach(args.buf, lang)
+					elseif available[lang] then
+						-- Auto-install unknown parsers, then attach once ready.
+						ts.install(lang):await(function(err)
+							if err then
+								return
+							end
+							vim.schedule(function()
+								if vim.api.nvim_buf_is_valid(args.buf) then
+									attach(args.buf, lang)
+								end
+							end)
+						end)
+					end
+				end,
+			})
 		end,
 	},
 
-	-- Show context of the current function
 	{
 		"nvim-treesitter/nvim-treesitter-context",
-		event = { "BufReadPost", "BufNewFile", "BufWritePre" },
-		enabled = true,
+		event = { "BufReadPost", "BufNewFile" },
 		opts = { mode = "cursor", max_lines = 3 },
 		keys = {
-			{ "<leader>tt", "<cmd>TSContextToggle<cr>", desc = "Toggle Treesitter Context" },
+			{ "<leader>tt", "<cmd>TSContext toggle<cr>", desc = "Toggle Treesitter Context" },
 		},
 	},
 }
